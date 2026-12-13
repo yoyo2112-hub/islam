@@ -290,13 +290,7 @@ function renderSurahs(filter = '') {
     meta.className = 's-meta';
     meta.textContent = s.ayahs.length + ' آية · ' + (s.rev === 'Meccan' ? 'مكية' : 'مدنية');
     mid.append(ar, meta);
-    const en = document.createElement('div');
-    en.className = 's-ar';
-    en.style.fontFamily = 'system-ui,sans-serif';
-    en.style.fontSize = '12px';
-    en.style.direction = 'ltr';
-    en.textContent = s.en;
-    li.append(num, mid, en);
+    li.append(num, mid);
     li.addEventListener('click', () => openSurah(s.n));
     list.append(li);
   }
