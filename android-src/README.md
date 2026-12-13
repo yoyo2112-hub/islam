@@ -23,6 +23,8 @@ app/res_tv.zip                 ressources de la version TV (banniere, styles)
 app/assets-1.zip               donnees embarquees : texte coranique, sourates, hadiths,
                                adhkar, duas, police warsh.ttf
 app/assets-2.zip               traductions du Coran (tr_*.txt)
+tv-1.3/                        sources de l'APK Android TV 1.3 (fichiers de remplacement
+                               et 7 adhans TV) — voir tv-1.3/README.md
 ```
 
 Le code et les ressources sont dans des archives plutot qu'en fichiers separes : elles
@@ -81,6 +83,12 @@ sh build_tv.sh
 Resultat : `app/out_tv/islam-tv-v1.1.apk`. Ce build utilise `res_tv/`, `AndroidManifest_tv.xml`
 et une copie des assets sans les traductions du Coran (`tr_*.txt` ecartes : leurs droits de
 redistribution ne sont pas verifies).
+
+## Version Android TV 1.3
+
+L'APK TV publie dans la release `v1.3-tv` n'est pas produit par `app/build_tv.sh` (qui compile
+la TV 1.1). Ses sources sont dans [tv-1.3/](tv-1.3/) : sept fichiers Java, `AndroidManifest_tv.xml`,
+`build_tv.sh` et les sept adhans TV, a dezipper par-dessus `app/`. Voir tv-1.3/README.md.
 
 ## Signature : aucun keystore dans ce depot
 
