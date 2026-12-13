@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.youssef.islamtv"
+    android:versionCode="4" android:versionName="1.1">
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <uses-feature android:name="android.software.leanback" android:required="false"/>
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false"/>
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <application android:theme="@style/AppTheme" android:label="القرآن TV" android:icon="@mipmap/ic_launcher"
+        android:banner="@drawable/banner" android:allowBackup="false" android:usesCleartextTraffic="false">
+        <activity android:name="com.youssef.islam.TvActivity" android:exported="true" android:launchMode="singleTop"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name="com.youssef.islam.TvQiblaActivity" android:exported="false"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"/>
+        <activity android:name="com.youssef.islam.TvPrayerActivity" android:exported="false"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"/>
+        <activity android:name="com.youssef.islam.MainActivity" android:exported="false" android:launchMode="singleTop"/>
+        <activity android:name="com.youssef.islam.ReaderActivity" android:exported="false"/>
+        <activity android:name="com.youssef.islam.HadithActivity" android:exported="false"/>
+        <activity android:name="com.youssef.islam.AdhkarActivity" android:exported="false"/>
+        <activity android:name="com.youssef.islam.PrayerActivity" android:exported="false"/>
+        <activity android:name="com.youssef.islam.QiblaActivity" android:exported="false"/>
+        <service android:name="com.youssef.islam.PlayerService" android:exported="true" android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService"/>
+            </intent-filter>
+        </service>
+        <service android:name="com.youssef.islam.DownloadService" android:exported="false" android:foregroundServiceType="dataSync"/>
+        <service android:name="com.youssef.islam.TvAdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+        <receiver android:name="com.youssef.islam.TvAdhanReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
