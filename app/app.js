@@ -338,8 +338,9 @@ function renderHijri() {
     const h = new Date().toLocaleDateString(loc + '-u-ca-islamic-umalqura', {
       timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn'
     });
+    const wide = LANG === 'ar';
     const g = new Date().toLocaleDateString(loc, {
-      timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn'
+      timeZone: TZ, weekday: wide ? 'long' : 'short', day: 'numeric', month: wide ? 'long' : 'short', numberingSystem: 'latn'
     });
     const suffix = LANG === 'ar' ? ' هـ' : (LANG === 'fr' ? ' H.' : ' AH');
     $('hijri').textContent = g + ' · ' + h.replace(/\s*(هـ|AH|H\.)?$/, '') + suffix;
