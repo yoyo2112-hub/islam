@@ -1,5 +1,5 @@
 /* Service worker : garde l'application et le texte coranique hors ligne. */
-const CACHE = 'islam-web-v3';
+const CACHE = 'islam-web-v4';
 const AUDIO = 'islam-audio';
 const SHELL = [
   './',
@@ -11,9 +11,11 @@ const SHELL = [
   'data/quran.json',
   'audio/adhan.mp3',
   'fonts/amiri-quran.woff2',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/apple-touch-icon.png'
+  'icons/4-icon-192.png',
+  'icons/5-icon-512.png',
+  'icons/apple-touch-icon.png',
+  'icons/favicon-32.png',
+  'icons/1-favicon-16.png'
 ];
 
 self.addEventListener('install', e => {
