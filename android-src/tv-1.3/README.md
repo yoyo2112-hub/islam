@@ -33,10 +33,15 @@ chemins exacts (`src/...`, `res_tv/raw/...`, `build_tv.sh`, `AndroidManifest_tv.
 
 ```
 tv-1.3-code.zip    les 7 fichiers Java, AndroidManifest_tv.xml et build_tv.sh
-tv-adhan-a.zip     res_tv/raw/adhan1.ogg, adhan2.ogg
-tv-adhan-b.zip     res_tv/raw/adhan3.ogg, adhan4.ogg, adhan5.ogg
-tv-adhan-c.zip     res_tv/raw/adhan6.ogg, adhan7.ogg
+tv-adhan-a.zip     res_tv/raw/adhan1.ogg, adhan5.ogg
+tv-adhan-b.zip     res_tv/raw/adhan2.ogg, adhan7.ogg
+tv-adhan-c.zip     res_tv/raw/adhan3.ogg
+tv-adhan-d.zip     res_tv/raw/adhan4.ogg
+tv-adhan-e.zip     res_tv/raw/adhan6.ogg
 ```
+
+Les adhans sont repartis en cinq archives parce que l'envoi web de GitHub casse au-dela
+d'environ 2 Mo par fichier ; chaque archive reste sous cette limite.
 
 Le patch intermediaire 1.2 n'est pas necessaire : ses fichiers sont tous repris dans le 1.3.
 
@@ -47,9 +52,7 @@ cd android-src/app
 unzip -o src.zip && unzip -o res.zip && unzip -o res_tv.zip
 mkdir -p assets && (cd assets && unzip -o ../assets-1.zip && unzip -o ../assets-2.zip)
 unzip -o ../tv-1.3/tv-1.3-code.zip
-unzip -o ../tv-1.3/tv-adhan-a.zip
-unzip -o ../tv-1.3/tv-adhan-b.zip
-unzip -o ../tv-1.3/tv-adhan-c.zip
+for z in a b c d e; do unzip -o ../tv-1.3/tv-adhan-$z.zip; done
 
 ANDROID_SDK_ROOT=/chemin/vers/android-sdk \
 KS=/chemin/vers/mon.jks \
