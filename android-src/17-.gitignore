@@ -1,0 +1,15 @@
+# Rien de construit, rien de secret
+out/
+out_tv/
+assets_tv/
+*.apk
+*.aab
+*.dex
+*.class
+*.jks
+*.keystore
+keystore.properties
+local.properties
+.idea/
+.gradle/
+build/
