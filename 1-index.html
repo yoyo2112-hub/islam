@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>islam — application Coran et horaires de prière</title>
+<meta name="description" content="Application islam : lecture du Coran verset par verset, 7 récitateurs, horaires de prière du Maroc (méthode Habous), adhan. Version Android (APK) et version web installable.">
+<meta name="theme-color" content="#0B3D2E">
+<link rel="icon" href="app/icons/favicon-32.png">
+<style>
+:root{--green:#0B3D2E;--green-2:#0F4C39;--green-3:#12684E;--gold:#D4AF37;--gold-soft:#E8D48A;--cream:#F6F4EC;--ink:#14211C;--muted:#63746C;--line:rgba(11,61,46,.13)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6}
+.ar{font-family:'Amiri Quran','Traditional Arabic',serif}
+a{color:var(--green-3)}
+.wrap{max-width:940px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(165deg,var(--green) 0%,var(--green-2) 60%,#0d5740 100%);color:#fff;padding:56px 0 64px;border-bottom-left-radius:32px;border-bottom-right-radius:32px}
+.brandline{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.brandline img{width:46px;height:46px;border-radius:13px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.brandline .n{font-size:15px;letter-spacing:.4px;opacity:.9}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0 0 14px;letter-spacing:-.5px}
+h1 .gold{color:var(--gold-soft)}
+.lede{font-size:clamp(15px,2.4vw,18px);opacity:.9;max-width:36em;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:14px 22px;border-radius:14px;font-weight:650;font-size:15px;text-decoration:none;border:1px solid transparent;transition:transform .12s ease,filter .12s ease}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--gold);color:#2C2405}
+.btn-primary:hover{filter:brightness(1.05)}
+.btn-ghost{border-color:rgba(255,255,255,.32);color:#fff;background:rgba(255,255,255,.08)}
+.btn-ghost:hover{background:rgba(255,255,255,.16)}
+.hint{font-size:12.5px;opacity:.7;margin-top:14px}
+section{padding:56px 0}
+h2{font-size:clamp(21px,3vw,27px);margin:0 0 8px;letter-spacing:-.3px}
+.sub{color:var(--muted);margin:0 0 30px;font-size:15px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.shot{background:#fff;border-radius:20px;padding:10px;box-shadow:0 12px 34px rgba(11,61,46,.12)}
+.shot img{width:100%;display:block;border-radius:12px}
+.shot p{margin:10px 2px 2px;font-size:12.5px;color:var(--muted);text-align:center}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:6px}
+.feature{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 16px rgba(11,61,46,.07)}
+.feature h3{margin:0 0 6px;font-size:15.5px;color:var(--green)}
+.feature p{margin:0;font-size:14px;color:var(--muted)}
+.feature .ic{width:34px;height:34px;border-radius:10px;background:rgba(18,104,78,.1);display:grid;place-items:center;margin-bottom:12px}
+.feature .ic svg{width:19px;height:19px;fill:none;stroke:var(--green-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dl{background:#fff;border-radius:22px;padding:26px;box-shadow:0 12px 34px rgba(11,61,46,.1);display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}
+.dl .txt{flex:1 1 320px}
+.dl h3{margin:0 0 6px;font-size:18px}
+.dl p{margin:0;color:var(--muted);font-size:14px}
+.dl .side{flex:0 0 auto;display:flex;flex-direction:column;gap:10px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(18,104,78,.1);color:var(--green-3)}
+.badge.off{background:rgba(150,120,20,.12);color:#7a5f00}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.steps li{position:relative;padding-left:44px;font-size:14.5px;color:var(--muted)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--green-3);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.steps strong{color:var(--ink)}
+footer{background:var(--green);color:rgba(255,255,255,.75);padding:34px 0;font-size:12.5px;border-top-left-radius:26px;border-top-right-radius:26px}
+footer a{color:var(--gold-soft)}
+@media (max-width:640px){
+  .shots{grid-template-columns:1fr;gap:14px;max-width:320px;margin:0 auto}
+  header.hero{padding:40px 0 46px}
+  section{padding:40px 0}
+  .dl{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brandline">
+      <img src="app/icons/icon-192.png" alt="">
+      <div>
+        <div class="n">islam</div>
+        <div class="n ar" style="font-size:15px;color:var(--gold-soft)">القرآن الكريم</div>
+      </div>
+    </div>
+    <h1>Le Coran et les horaires de prière,<br><span class="gold">dans ta poche</span></h1>
+    <p class="lede">Lecture verset par verset avec 7 récitateurs, horaires de prière du Maroc selon la méthode Habous, adhan, et tout le texte coranique disponible hors connexion.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="app/">Ouvrir la version web</a>
+      <a class="btn btn-ghost" id="apkBtn" href="downloads/islam.apk" download>Télécharger l'APK</a>
+    </div>
+    <p class="hint" id="apkHint">La version web s'installe depuis le navigateur, sans APK. L'APK Android reste disponible pour ceux qui préfèrent l'application native.</p>
+  </div>
+</header>
+
+<section class="wrap">
+  <h2>À quoi ça ressemble</h2>
+  <p class="sub">Captures de la version web, identiques à l'application Android.</p>
+  <div class="shots">
+    <div class="shot"><img src="shots/prieres.png" alt="Écran des horaires de prière" loading="lazy"><p>Horaires du jour et prochaine prière</p></div>
+    <div class="shot"><img src="shots/coran.png" alt="Liste des sourates" loading="lazy"><p>Les 114 sourates</p></div>
+    <div class="shot"><img src="shots/lecteur.png" alt="Lecture verset par verset" loading="lazy"><p>Lecture verset par verset</p></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Ce que fait l'application</h2>
+  <p class="sub">Pensée pour un usage quotidien, sans compte et sans publicité.</p>
+  <div class="features">
+    <div class="feature">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <h3>Horaires de prière du Maroc</h3>
+      <p>40 villes, méthode Habous (Fajr 19°, Icha 17°), calcul fait sur l'appareil. Les horaires restent justes même sans réseau.</p>
+    </div>
+    <div class="feature">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg></div>
+      <h3>Adhan</h3>
+      <p>L'adhan sonne à l'heure de chaque prière quand l'application est ouverte, et peut être écouté à tout moment.</p>
+    </div>
+    <div class="feature">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 6.5C10.3 5.2 8 4.7 5 5v13c3-.3 5.3.2 7 1.5"/><path d="M12 6.5C13.7 5.2 16 4.7 19 5v13c-3-.3-5.3.2-7 1.5"/></svg></div>
+      <h3>Coran verset par verset</h3>
+      <p>Texte Uthmani complet, verset surligné pendant la récitation, avance automatique, reprise à la dernière position lue.</p>
+    </div>
+    <div class="feature">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M8 21V11l4-6 4 6v10"/><path d="M6 21h12"/></svg></div>
+      <h3>7 récitateurs</h3>
+      <p>Ghamdi, Alafasy, As-Sudais, Husary, Abdul Basit, Hudhaify, Minshawi. Un verset, une récitation.</p>
+    </div>
+    <div class="feature">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></div>
+      <h3>Hors connexion</h3>
+      <p>Le texte du Coran et les horaires sont gardés sur l'appareil. Seules les récitations demandent une connexion.</p>
+    </div>
+    <div class="feature">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
+      <h3>Sans magasin d'applications</h3>
+      <p>La version web s'installe sur l'écran d'accueil depuis le navigateur. L'APK s'installe directement sur Android.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="dl">
+    <div class="txt">
+      <span class="badge" id="apkBadge">Version Android</span>
+      <h3 style="margin-top:10px">Application Android (APK)</h3>
+      <p id="apkText">L'APK s'installe sans passer par le Play Store. Android affichera un avertissement « source inconnue » : c'est normal pour une application distribuée hors magasin.</p>
+    </div>
+    <div class="side">
+      <a class="btn btn-primary" id="apkBtn2" href="downloads/islam.apk" download>Télécharger l'APK</a>
+      <a class="btn" style="border-color:var(--line);background:#fff;color:var(--green-3)" href="app/">Ou essayer la version web</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Installer la version web</h2>
+  <p class="sub">Aucun APK, aucune mise à jour à faire : le navigateur garde l'application à jour.</p>
+  <ol class="steps">
+    <li><strong>Sur Android :</strong> ouvre la version web dans Chrome, puis menu ⋮ et « Installer l'application ».</li>
+    <li><strong>Sur iPhone :</strong> ouvre la page dans Safari, touche Partager, puis « Sur l'écran d'accueil ».</li>
+    <li><strong>Sur ordinateur :</strong> la même adresse fonctionne dans le navigateur, en plein écran.</li>
+  </ol>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0 0 8px">islam — application personnelle de lecture du Coran et des horaires de prière.</p>
+    <p style="margin:0">Texte coranique : édition Uthmani via api.alquran.cloud. Récitations : everyayah.com. Adhan : enregistrement sous licence CC0 (Wikimedia Commons). Horaires calculés localement selon la méthode Habous du Maroc.</p>
+  </div>
+</footer>
+
+<script>
+// Le bouton APK ne s'affiche que si le fichier est réellement publié.
+(function () {
+  var a = document.getElementById('apkBtn');
+  var a2 = document.getElementById('apkBtn2');
+  var badge = document.getElementById('apkBadge');
+  var text = document.getElementById('apkText');
+  var hint = document.getElementById('apkHint');
+  fetch('downloads/islam.apk', { method: 'HEAD' }).then(function (r) {
+    if (r.ok) return;
+    [a, a2].forEach(function (el) { if (el) el.style.display = 'none'; });
+    if (badge) { badge.textContent = 'Bientôt'; badge.className = 'badge off'; }
+    if (text) text.textContent = "L'APK Android n'est pas encore publié sur cette page. En attendant, la version web donne les mêmes écrans et s'installe sur l'écran d'accueil.";
+    if (hint) hint.textContent = 'La version web fonctionne tout de suite, sans installation.';
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
