@@ -28,8 +28,10 @@ res_tv/raw/adhan1..7.ogg                     les 7 adhans de la version TV (enre
                                              longs, absents du socle 1.1)
 ```
 
-Les archives sont pretes a etre dezippees dans `android-src/app/` : elles contiennent les
-chemins exacts (`src/...`, `res_tv/raw/...`, `build_tv.sh`, `AndroidManifest_tv.xml`).
+`tv-1.3-code.zip` contient les chemins exacts (`src/com/youssef/islam/...`,
+`AndroidManifest_tv.xml`, `build_tv.sh`) et se dezippe a la racine de `android-src/app/`.
+Les cinq archives d'adhans contiennent les fichiers `.ogg` a plat et se dezippent dans
+`android-src/app/res_tv/raw/`.
 
 ```
 tv-1.3-code.zip    les 7 fichiers Java, AndroidManifest_tv.xml et build_tv.sh
@@ -52,7 +54,8 @@ cd android-src/app
 unzip -o src.zip && unzip -o res.zip && unzip -o res_tv.zip
 mkdir -p assets && (cd assets && unzip -o ../assets-1.zip && unzip -o ../assets-2.zip)
 unzip -o ../tv-1.3/tv-1.3-code.zip
-for z in a b c d e; do unzip -o ../tv-1.3/tv-adhan-$z.zip; done
+mkdir -p res_tv/raw
+(cd res_tv/raw && for z in a b c d e; do unzip -o ../../../tv-1.3/tv-adhan-$z.zip; done)
 
 ANDROID_SDK_ROOT=/chemin/vers/android-sdk \
 KS=/chemin/vers/mon.jks \
@@ -65,6 +68,9 @@ Resultat : `app/out_tv/islam-tv-v1.3.apk`.
 Verifie le 13 decembre 2026 depuis un clone du depot, JDK 17 + build-tools 34.0.0 + platform
 android-35, avec un keystore jetable : **8 738 600 octets**, exactement la taille de l'APK
 publie dans la release `v1.3-tv`, `apksigner verify` OK.
+
+Une fois ces fichiers en place, `sh build.sh` compile toujours le telephone a l'identique :
+verifie aussi, `out/islam-v1.32.apk` fait 4 327 574 octets, la taille de la release `v1.33`.
 
 ## Signature
 
