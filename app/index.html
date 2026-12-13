@@ -19,34 +19,41 @@
 <body>
 
 <header class="top">
-  <div class="brand">
-    <img class="logo" src="icons/4-icon-192.png?v=2" alt="">
-    <div>
-      <div class="brand-ar">القرآن الكريم</div>
-      <div class="brand-sub" id="hijri">جار التحميل…</div>
+  <div class="top-row">
+    <div class="brand">
+      <img class="logo" src="icons/4-icon-192.png?v=2" alt="">
+      <div>
+        <div class="brand-ar">القرآن الكريم</div>
+        <div class="brand-sub" id="hijri">…</div>
+      </div>
     </div>
+    <button class="city-chip" id="cityChip" data-i18n-title="changeCity" title="تغيير المدينة">
+      <span id="cityChipName">الدار البيضاء</span>
+    </button>
   </div>
-  <button class="city-chip" id="cityChip" title="تغيير المدينة">
-    <span id="cityChipName">الدار البيضاء</span>
-  </button>
+  <div class="lang-row" id="langRow" role="group" aria-label="Language">
+    <button class="lang-btn" data-lang="ar">العربية</button>
+    <button class="lang-btn" data-lang="fr">Français</button>
+    <button class="lang-btn" data-lang="en">English</button>
+  </div>
 </header>
 
 <main>
 
   <section class="view" id="view-prieres">
     <div class="next-card">
-      <div class="next-label">الصلاة القادمة</div>
+      <div class="next-label" data-i18n="nextPrayer">الصلاة القادمة</div>
       <div class="next-name" id="nextName">—</div>
       <div class="next-time" id="nextTime">--:--</div>
       <div class="next-in" id="nextIn"></div>
     </div>
     <ul class="ptimes" id="ptimes"></ul>
-    <p class="note">طريقة الحبوس المغربية: الفجر 19°، العشاء 17°، الظهر والمغرب زائد 5 دقائق. الحساب يتم على جهازك دون إنترنت.</p>
+    <p class="note" data-i18n="methodNote">طريقة الحبوس المغربية: الفجر 19°، العشاء 17°، الظهر والمغرب زائد 5 دقائق. الحساب يتم على جهازك دون إنترنت.</p>
   </section>
 
   <section class="view hidden" id="view-coran">
     <div class="searchbar">
-      <input id="surahSearch" type="search" placeholder="ابحث عن سورة" autocomplete="off">
+      <input id="surahSearch" type="search" data-i18n-ph="searchSurah" placeholder="ابحث عن سورة" autocomplete="off">
     </div>
     <button class="resume hidden" id="resumeBtn"></button>
     <ul class="surahs" id="surahList"></ul>
@@ -55,62 +62,66 @@
   <section class="view hidden" id="view-reglages">
     <div class="card">
       <label class="field">
-        <span>المدينة</span>
+        <span data-i18n="language">اللغة</span>
+        <select id="setLang"></select>
+      </label>
+      <label class="field">
+        <span data-i18n="city">المدينة</span>
         <select id="setCity"></select>
       </label>
       <label class="field">
-        <span>القارئ</span>
+        <span data-i18n="reciter">القارئ</span>
         <select id="setReciter"></select>
       </label>
       <label class="field">
-        <span>حجم الخط</span>
+        <span data-i18n="fontSize">حجم الخط</span>
         <input id="setFont" type="range" min="24" max="48" step="2">
       </label>
       <label class="switch">
-        <span>الأذان عند وقت الصلاة</span>
+        <span data-i18n="adhanAt">الأذان عند وقت الصلاة</span>
         <input id="setAdhan" type="checkbox">
       </label>
-      <button class="btn ghost" id="testAdhan">اسمع الأذان</button>
+      <button class="btn ghost" id="testAdhan" data-i18n="listenAdhan">اسمع الأذان</button>
     </div>
 
     <div class="card">
-      <h3>ثبّت التطبيق على هاتفك</h3>
-      <p class="small" id="installHint">على أندرويد: افتح قائمة كروم ثم «تثبيت التطبيق». على آيفون: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». تظهر الأيقونة كتطبيق عادي دون أي ملف تثبيت.</p>
-      <button class="btn hidden" id="installBtn">تثبيت</button>
+      <h3 data-i18n="installTitle">ثبّت التطبيق على هاتفك</h3>
+      <p class="small" id="installHint" data-i18n="installHint">على أندرويد: افتح قائمة كروم ثم «تثبيت التطبيق». على آيفون: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>
+      <button class="btn hidden" id="installBtn" data-i18n="install">تثبيت</button>
     </div>
 
     <div class="card">
-      <h3>حول التطبيق</h3>
-      <p class="small">النسخة الإلكترونية من تطبيق إسلام. النص القرآني: المصحف العثماني (api.alquran.cloud). التلاوات: everyayah.com. الأذان: تسجيل بترخيص CC0 من ويكيميديا كومنز. المواقيت محسوبة على الجهاز بطريقة الحبوس المغربية.</p>
-      <p class="small">هذه النسخة تقرأ القرآن وتعطي المواقيت. الأحاديث والأذكار وتنزيل السور تبقى في تطبيق أندرويد.</p>
+      <h3 data-i18n="aboutTitle">حول التطبيق</h3>
+      <p class="small" data-i18n="about1">النسخة الإلكترونية من تطبيق إسلام. النص القرآني: المصحف العثماني (api.alquran.cloud). التلاوات: everyayah.com. الأذان: تسجيل بترخيص CC0 من ويكيميديا كومنز. المواقيت محسوبة على الجهاز بطريقة الحبوس المغربية.</p>
+      <p class="small" data-i18n="about2">هذه النسخة تقرأ القرآن وتعطي المواقيت. الأحاديث والأذكار وتنزيل السور تبقى في تطبيق أندرويد.</p>
     </div>
   </section>
 
 </main>
 
 <nav class="tabs">
-  <button class="tab active" data-view="prieres"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M5 20v-5.5a7 7 0 0 1 14 0V20"/><path d="M10 20v-3.2a2 2 0 0 1 4 0V20"/><path d="M3 20h18"/></svg></span>الصلاة</button>
-  <button class="tab" data-view="coran"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M12 6.5C10.3 5.2 8 4.7 5 5v13c3-.3 5.3.2 7 1.5"/><path d="M12 6.5C13.7 5.2 16 4.7 19 5v13c-3-.3-5.3.2-7 1.5"/><path d="M12 6.5v13"/></svg></span>القرآن</button>
-  <button class="tab" data-view="reglages"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg></span>الإعدادات</button>
+  <button class="tab active" data-view="prieres"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M5 20v-5.5a7 7 0 0 1 14 0V20"/><path d="M10 20v-3.2a2 2 0 0 1 4 0V20"/><path d="M3 20h18"/></svg></span><span data-i18n="tabPrayers">الصلاة</span></button>
+  <button class="tab" data-view="coran"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M12 6.5C10.3 5.2 8 4.7 5 5v13c3-.3 5.3.2 7 1.5"/><path d="M12 6.5C13.7 5.2 16 4.7 19 5v13c-3-.3-5.3.2-7 1.5"/><path d="M12 6.5v13"/></svg></span><span data-i18n="tabQuran">القرآن</span></button>
+  <button class="tab" data-view="reglages"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg></span><span data-i18n="tabSettings">الإعدادات</span></button>
 </nav>
 
 <div class="reader hidden" id="reader" aria-hidden="true">
   <header class="reader-top">
-    <button class="icon-btn" id="readerClose" aria-label="إغلاق">✕</button>
+    <button class="icon-btn" id="readerClose" data-i18n-aria="close" aria-label="إغلاق">✕</button>
     <div class="reader-title">
       <div class="ar" id="readerNameAr"></div>
       <div class="reader-sub" id="readerSub"></div>
     </div>
-    <button class="icon-btn" id="dlBtn" aria-label="تنزيل السورة">⬇</button>
-    <button class="icon-btn" id="readerAa" aria-label="حجم الخط">Aa</button>
+    <button class="icon-btn" id="dlBtn" data-i18n-aria="downloadSurah" aria-label="تنزيل السورة">⬇</button>
+    <button class="icon-btn" id="readerAa" data-i18n-aria="fontSize" aria-label="حجم الخط">Aa</button>
   </header>
   <div class="reader-body" id="readerBody"></div>
   <div class="player">
-    <button class="p-btn" id="pPrev" aria-label="الآية السابقة">⏮</button>
-    <button class="p-btn play" id="pPlay" aria-label="تشغيل">▶</button>
-    <button class="p-btn" id="pNext" aria-label="الآية التالية">⏭</button>
+    <button class="p-btn" id="pPrev" data-i18n-aria="prevVerse" aria-label="الآية السابقة">⏮</button>
+    <button class="p-btn play" id="pPlay" data-i18n-aria="play" aria-label="تشغيل">▶</button>
+    <button class="p-btn" id="pNext" data-i18n-aria="nextVerse" aria-label="الآية التالية">⏭</button>
     <div class="player-meta">
-      <button id="pReciter" class="reciter-btn" type="button" aria-label="تغيير القارئ">—</button>
+      <button id="pReciter" class="reciter-btn" type="button" data-i18n-aria="changeReciter" aria-label="تغيير القارئ">—</button>
       <span id="pVerse"></span>
     </div>
   </div>
@@ -119,7 +130,7 @@
 <div class="sheet hidden" id="reciterSheet" role="dialog" aria-label="اختيار القارئ">
   <div class="sheet-backdrop" id="sheetBackdrop"></div>
   <div class="sheet-body">
-    <div class="sheet-title">القارئ</div>
+    <div class="sheet-title" id="sheetTitle" data-i18n="reciter">القارئ</div>
     <ul class="sheet-list" id="reciterList"></ul>
   </div>
 </div>
