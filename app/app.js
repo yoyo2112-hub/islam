@@ -1,13 +1,14 @@
-/* إسلام — النسخة الإلكترونية (PWA)
-   القرآن آية بآية + مواقيت الصلاة بطريقة الحبوس المغربية
-   بدون أي مكتبة خارجية، كل الحساب يتم على الجهاز. */
+/* إسلام / islam / islam — application web (PWA)
+   Coran verset par verset + horaires de prière (méthode Habous, Maroc)
+   Trois langues d'interface : arabe (par défaut), français, anglais.
+   Aucune dépendance, tout le calcul se fait sur l'appareil. */
 
 'use strict';
 
 const TZ = 'Africa/Casablanca';
 const STORE = 'islam-web-v1';
 
-/* ---------------------------------------------------------------- التخزين */
+/* ---------------------------------------------------------------- stockage */
 const store = {
   get(k, d) {
     try { const v = localStorage.getItem(STORE + ':' + k); return v === null ? d : JSON.parse(v); }
@@ -16,23 +17,139 @@ const store = {
   set(k, v) { try { localStorage.setItem(STORE + ':' + k, JSON.stringify(v)); } catch (e) {} }
 };
 
-/* ------------------------------------------------------------ التوقيت المحلي */
-const _dtf = new Intl.DateTimeFormat('en-GB', {
-  timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
-  hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-});
+/* ------------------------------------------------------------------ langues */
+const STR = {
+  ar: {
+    dir: 'rtl', locale: 'ar-MA',
+    appTitle: 'إسلام — القرآن الكريم ومواقيت الصلاة',
+    nextPrayer: 'الصلاة القادمة', in: 'بعد', lessMin: 'أقل من دقيقة', minutes: 'دقيقة', hour: 'ساعة', and: 'و',
+    tabPrayers: 'الصلاة', tabQuran: 'القرآن', tabSettings: 'الإعدادات',
+    methodNote: 'طريقة الحبوس المغربية: الفجر 19°، العشاء 17°، الظهر والمغرب زائد 5 دقائق. الحساب يتم على جهازك دون إنترنت.',
+    searchSurah: 'ابحث عن سورة', noSurah: 'لا توجد سورة مطابقة',
+    resume: 'متابعة القراءة: {s} — الآية {a}',
+    ayah: 'آية', meccan: 'مكية', medinan: 'مدنية',
+    verseOf: 'الآية {a} من {n}',
+    language: 'اللغة', city: 'المدينة', reciter: 'القارئ', fontSize: 'حجم الخط',
+    adhanAt: 'الأذان عند وقت الصلاة', listenAdhan: 'اسمع الأذان',
+    installTitle: 'ثبّت التطبيق على هاتفك',
+    installHint: 'على أندرويد: افتح قائمة كروم ثم «تثبيت التطبيق». على آيفون: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». تظهر الأيقونة كتطبيق عادي دون أي ملف تثبيت.',
+    install: 'تثبيت',
+    aboutTitle: 'حول التطبيق',
+    about1: 'النسخة الإلكترونية من تطبيق إسلام. النص القرآني: المصحف العثماني (api.alquran.cloud). التلاوات: everyayah.com. الأذان: تسجيل بترخيص CC0 من ويكيميديا كومنز. المواقيت محسوبة على الجهاز بطريقة الحبوس المغربية.',
+    about2: 'هذه النسخة تقرأ القرآن وتعطي المواقيت. الأحاديث والأذكار وتنزيل السور تبقى في تطبيق أندرويد.',
+    changeCity: 'تغيير المدينة', close: 'إغلاق', downloadSurah: 'تنزيل السورة',
+    prevVerse: 'الآية السابقة', play: 'تشغيل', nextVerse: 'الآية التالية', changeReciter: 'تغيير القارئ',
+    adhanUnlock: 'المس الشاشة للسماح بصوت الأذان',
+    adhanOn: 'تم تشغيل الأذان: سيرنّ إذا كان التطبيق مفتوحا',
+    audioError: 'التلاوة غير متاحة، تحقق من الاتصال',
+    surahEnd: 'انتهت السورة',
+    quranOffline: 'القرآن غير متاح بدون اتصال',
+    dlDone: 'تم تنزيل السورة: تُقرأ الآن دون إنترنت',
+    dlRemoved: 'تم حذف تنزيل السورة',
+    dlFailed: 'تعذّر تنزيل {n} آية، أعد المحاولة',
+    reciterChanged: 'القارئ: {name}',
+    prayers: { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' }
+  },
+  fr: {
+    dir: 'ltr', locale: 'fr-FR',
+    appTitle: 'islam — Coran et horaires de prière',
+    nextPrayer: 'Prochaine prière', in: 'dans', lessMin: 'moins d’une minute', minutes: 'min', hour: 'h', and: '',
+    tabPrayers: 'Prières', tabQuran: 'Coran', tabSettings: 'Réglages',
+    methodNote: 'Méthode Habous (Maroc) : Fajr 19°, Icha 17°, Dohr et Maghrib +5 min. Calcul fait sur ton appareil, sans réseau.',
+    searchSurah: 'Chercher une sourate', noSurah: 'Aucune sourate trouvée',
+    resume: 'Reprendre : {s} — verset {a}',
+    ayah: 'versets', meccan: 'mecquoise', medinan: 'médinoise',
+    verseOf: 'Verset {a} sur {n}',
+    language: 'Langue', city: 'Ville', reciter: 'Récitateur', fontSize: 'Taille du texte arabe',
+    adhanAt: 'Adhan à l’heure de la prière', listenAdhan: 'Écouter l’adhan',
+    installTitle: 'Installer sur le téléphone',
+    installHint: 'Sur Android, ouvre le menu de Chrome puis « Installer l’application ». Sur iPhone, bouton Partager puis « Sur l’écran d’accueil ». L’icône s’ajoute comme une vraie appli, sans APK.',
+    install: 'Installer',
+    aboutTitle: 'À propos',
+    about1: 'Version web de l’application islam. Texte coranique : édition Uthmani (api.alquran.cloud). Récitations : everyayah.com. Adhan : enregistrement sous licence CC0 (Wikimedia Commons). Horaires calculés localement selon la méthode Habous du Maroc.',
+    about2: 'Cette version web lit le Coran et donne les horaires. Les hadiths, les adhkar et le téléchargement des sourates restent dans l’application Android.',
+    changeCity: 'Changer de ville', close: 'Fermer', downloadSurah: 'Télécharger la sourate',
+    prevVerse: 'Verset précédent', play: 'Lecture', nextVerse: 'Verset suivant', changeReciter: 'Changer de récitateur',
+    adhanUnlock: 'Touche l’écran pour autoriser le son de l’adhan',
+    adhanOn: 'Adhan activé : il sonnera si l’appli est ouverte',
+    audioError: 'Récitation indisponible, vérifie la connexion',
+    surahEnd: 'Fin de la sourate',
+    quranOffline: 'Coran indisponible hors connexion',
+    dlDone: 'Sourate téléchargée : elle se lit maintenant sans internet',
+    dlRemoved: 'Téléchargement supprimé',
+    dlFailed: '{n} versets n’ont pas pu être téléchargés, réessaie',
+    reciterChanged: 'Récitateur : {name}',
+    prayers: { fajr: 'Fajr', sunrise: 'Chourouq', dhuhr: 'Dohr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Icha' }
+  },
+  en: {
+    dir: 'ltr', locale: 'en-GB',
+    appTitle: 'islam — Quran and prayer times',
+    nextPrayer: 'Next prayer', in: 'in', lessMin: 'less than a minute', minutes: 'min', hour: 'h', and: '',
+    tabPrayers: 'Prayers', tabQuran: 'Quran', tabSettings: 'Settings',
+    methodNote: 'Moroccan Habous method: Fajr 19°, Isha 17°, Dhuhr and Maghrib +5 min. Calculated on your device, no network needed.',
+    searchSurah: 'Search a surah', noSurah: 'No matching surah',
+    resume: 'Resume: {s} — verse {a}',
+    ayah: 'verses', meccan: 'Meccan', medinan: 'Medinan',
+    verseOf: 'Verse {a} of {n}',
+    language: 'Language', city: 'City', reciter: 'Reciter', fontSize: 'Arabic text size',
+    adhanAt: 'Adhan at prayer time', listenAdhan: 'Listen to the adhan',
+    installTitle: 'Install on your phone',
+    installHint: 'On Android, open the Chrome menu then “Install app”. On iPhone, tap Share then “Add to Home Screen”. The icon works like a real app, with no APK.',
+    install: 'Install',
+    aboutTitle: 'About',
+    about1: 'Web version of the islam app. Quran text: Uthmani edition (api.alquran.cloud). Recitations: everyayah.com. Adhan: recording under CC0 licence (Wikimedia Commons). Prayer times calculated locally with the Moroccan Habous method.',
+    about2: 'This web version reads the Quran and gives prayer times. Hadiths, adhkar and surah downloads stay in the Android app.',
+    changeCity: 'Change city', close: 'Close', downloadSurah: 'Download surah',
+    prevVerse: 'Previous verse', play: 'Play', nextVerse: 'Next verse', changeReciter: 'Change reciter',
+    adhanUnlock: 'Tap the screen to allow the adhan sound',
+    adhanOn: 'Adhan on: it will ring while the app is open',
+    audioError: 'Recitation unavailable, check your connection',
+    surahEnd: 'End of the surah',
+    quranOffline: 'Quran unavailable offline',
+    dlDone: 'Surah downloaded: it now plays without internet',
+    dlRemoved: 'Download removed',
+    dlFailed: '{n} verses could not be downloaded, try again',
+    reciterChanged: 'Reciter: {name}',
+    prayers: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' }
+  }
+};
+
+function detectLang() {
+  const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'ar'];
+  for (const l of list) {
+    const code = String(l).toLowerCase().split('-')[0];
+    if (code === 'ar') return 'ar';
+    if (code === 'fr') return 'fr';
+    if (code === 'en') return 'en';
+  }
+  return 'en';
+}
+let LANG = store.get('lang', null) || detectLang();
+if (!STR[LANG]) LANG = 'en';
+function T(key) { return STR[LANG][key]; }
+function tf(key, vars) {
+  let s = STR[LANG][key];
+  for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
+  return s;
+}
+
+/* ------------------------------------------------------------ heures locales */
 function tzParts(date) {
   const p = {};
-  for (const part of _dtf.formatToParts(date)) p[part.type] = part.value;
+  const dtf = new Intl.DateTimeFormat('en-GB', {
+    timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+  });
+  for (const part of dtf.formatToParts(date)) p[part.type] = part.value;
   return { y: +p.year, m: +p.month, d: +p.day, H: (+p.hour) % 24, M: +p.minute, S: +p.second };
 }
 function fmtTime(instant) {
-  return new Date(instant).toLocaleTimeString('ar-MA', {
+  return new Date(instant).toLocaleTimeString(STR[LANG].locale, {
     timeZone: TZ, hour: '2-digit', minute: '2-digit', numberingSystem: 'latn'
   });
 }
 
-/* ------------------------------------------------------- الحساب الفلكي */
+/* ------------------------------------------------------- calcul astronomique */
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const fixAngle = a => { a = a - 360 * Math.floor(a / 360); return a < 0 ? a + 360 : a; };
 const fixHour = a => { a = a - 24 * Math.floor(a / 24); return a < 0 ? a + 24 : a; };
@@ -92,24 +209,17 @@ function prayerInstants(y, m, d, lat, lon) {
   return out;
 }
 
-const PRAYERS = [
-  { k: 'fajr',    ar: 'الفجر'  },
-  { k: 'sunrise', ar: 'الشروق' },
-  { k: 'dhuhr',   ar: 'الظهر'  },
-  { k: 'asr',     ar: 'العصر'  },
-  { k: 'maghrib', ar: 'المغرب' },
-  { k: 'isha',    ar: 'العشاء' }
-];
+const PRAYER_KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
-/* ------------------------------------------------------------------ البيانات */
+/* ------------------------------------------------------------------ données */
 const RECITERS = [
-  { id: 'Ghamadi_40kbps',                name: 'سعد الغامدي' },
-  { id: 'Alafasy_64kbps',                name: 'مشاري العفاسي' },
-  { id: 'Abdurrahmaan_As-Sudais_64kbps', name: 'عبد الرحمن السديس' },
-  { id: 'Husary_64kbps',                 name: 'محمود الحصري' },
-  { id: 'Abdul_Basit_Murattal_64kbps',   name: 'عبد الباسط عبد الصمد' },
-  { id: 'Hudhaify_128kbps',              name: 'علي الحذيفي' },
-  { id: 'Minshawy_Murattal_128kbps',     name: 'محمد المنشاوي' }
+  { id: 'Ghamadi_40kbps',                ar: 'سعد الغامدي',          lat: 'Saad Al-Ghamdi' },
+  { id: 'Alafasy_64kbps',                ar: 'مشاري العفاسي',        lat: 'Mishary Alafasy' },
+  { id: 'Abdurrahmaan_As-Sudais_64kbps', ar: 'عبد الرحمن السديس',    lat: 'Abdurrahman As-Sudais' },
+  { id: 'Husary_64kbps',                 ar: 'محمود الحصري',         lat: 'Mahmoud Al-Husary' },
+  { id: 'Abdul_Basit_Murattal_64kbps',   ar: 'عبد الباسط عبد الصمد', lat: 'Abdul Basit' },
+  { id: 'Hudhaify_128kbps',              ar: 'علي الحذيفي',          lat: 'Ali Al-Hudhaify' },
+  { id: 'Minshawy_Murattal_128kbps',     ar: 'محمد المنشاوي',        lat: 'Mohamed Al-Minshawi' }
 ];
 
 const CITY_AR = {
@@ -124,7 +234,8 @@ const CITY_AR = {
   'Azrou': 'أزرو', 'Chefchaouen': 'شفشاون', 'Sidi Slimane': 'سيدي سليمان', 'Tan-Tan': 'طانطان',
   'Oued Zem': 'وادي زم', 'Youssoufia': 'اليوسفية', 'Martil': 'مرتيل', 'Sidi Ifni': 'سيدي إفني'
 };
-const cityLabel = name => CITY_AR[name] || name;
+const cityLabel = name => (LANG === 'ar' ? (CITY_AR[name] || name) : name);
+const reciterLabel = r => (LANG === 'ar' ? r.ar : r.lat);
 
 const state = {
   cities: [],
@@ -168,33 +279,31 @@ function renderPrayers() {
   const list = $('ptimes');
   list.innerHTML = '';
 
-  for (const p of PRAYERS) {
+  for (const k of PRAYER_KEYS) {
     const li = document.createElement('li');
     const name = document.createElement('div');
     name.className = 'p-name';
     const ar = document.createElement('span');
     ar.className = 'p-ar ar';
-    ar.textContent = p.ar;
+    ar.textContent = STR[LANG].prayers[k];
     name.append(ar);
     const time = document.createElement('div');
     time.className = 'p-time';
-    time.textContent = fmtTime(today[p.k]);
+    time.textContent = fmtTime(today[k]);
     li.append(name, time);
-    li.dataset.key = p.k;
+    li.dataset.key = k;
     list.append(li);
   }
 
-  const order = PRAYERS.map(p => p.k);
   let nextKey = null, nextInstant = null;
-  for (const k of order) {
+  for (const k of PRAYER_KEYS) {
     if (today[k] > now) { nextKey = k; nextInstant = today[k]; break; }
   }
   if (!nextKey) { nextKey = 'fajr'; nextInstant = tomorrow.fajr; }
 
-  const p = PRAYERS.find(x => x.k === nextKey);
-  $('nextName').textContent = p.ar;
+  $('nextName').textContent = STR[LANG].prayers[nextKey];
   $('nextTime').textContent = fmtTime(nextInstant);
-  $('nextIn').textContent = 'بعد ' + humanDelta(nextInstant - now);
+  $('nextIn').textContent = T('in') + ' ' + humanDelta(nextInstant - now);
 
   list.querySelectorAll('li').forEach(li => {
     li.classList.toggle('active', li.dataset.key === nextKey);
@@ -215,22 +324,25 @@ function renderPrayers() {
 
 function humanDelta(ms) {
   const min = Math.round(ms / 60000);
-  if (min < 1) return 'أقل من دقيقة';
+  if (min < 1) return T('lessMin');
   const h = Math.floor(min / 60), m = min % 60;
-  if (h === 0) return m + ' دقيقة';
-  if (m === 0) return h + ' ساعة';
-  return h + ' ساعة و' + m + ' دقيقة';
+  if (h === 0) return m + ' ' + T('minutes');
+  if (m === 0) return h + ' ' + T('hour');
+  if (LANG === 'ar') return h + ' ' + T('hour') + ' و' + m + ' ' + T('minutes');
+  return h + ' ' + T('hour') + ' ' + m + ' ' + T('minutes');
 }
 
 function renderHijri() {
   try {
-    const h = new Date().toLocaleDateString('ar-MA-u-ca-islamic-umalqura', {
+    const loc = STR[LANG].locale;
+    const h = new Date().toLocaleDateString(loc + '-u-ca-islamic-umalqura', {
       timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn'
     });
-    const g = new Date().toLocaleDateString('ar-MA', {
+    const g = new Date().toLocaleDateString(loc, {
       timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn'
     });
-    $('hijri').textContent = g + ' · ' + h.replace(/\s*هـ?$/, ' هـ');
+    const suffix = LANG === 'ar' ? ' هـ' : (LANG === 'fr' ? ' H.' : ' AH');
+    $('hijri').textContent = g + ' · ' + h.replace(/\s*(هـ|AH|H\.)?$/, '') + suffix;
   } catch (e) {
     $('hijri').textContent = '';
   }
@@ -253,7 +365,7 @@ function playAdhan() {
     adhanAudio.currentTime = 0;
     adhanAudio.volume = 1;
     const p = adhanAudio.play();
-    if (p && p.catch) p.catch(() => toast('المس الشاشة للسماح بصوت الأذان'));
+    if (p && p.catch) p.catch(() => toast(T('adhanUnlock')));
   } catch (e) {}
 }
 
@@ -288,7 +400,8 @@ function renderSurahs(filter = '') {
     ar.textContent = s.name.replace(/^سُورَةُ\s*/, '');
     const meta = document.createElement('div');
     meta.className = 's-meta';
-    meta.textContent = s.ayahs.length + ' آية · ' + (s.rev === 'Meccan' ? 'مكية' : 'مدنية') + (isDownloaded(s.n) ? ' · ⬇' : '');
+    meta.textContent = s.ayahs.length + ' ' + T('ayah') + ' · ' +
+      (s.rev === 'Meccan' ? T('meccan') : T('medinan')) + (isDownloaded(s.n) ? ' · ⬇' : '');
     mid.append(ar, meta);
     li.append(num, mid);
     li.addEventListener('click', () => openSurah(s.n));
@@ -296,7 +409,7 @@ function renderSurahs(filter = '') {
   }
   if (!list.children.length) {
     const li = document.createElement('li');
-    li.textContent = 'لا توجد سورة مطابقة';
+    li.textContent = T('noSurah');
     list.append(li);
   }
 }
@@ -305,7 +418,7 @@ function renderResume() {
   const btn = $('resumeBtn');
   if (state.lastRead && state.quran) {
     const s = state.quran.surahs[state.lastRead.s - 1];
-    btn.textContent = 'متابعة القراءة: ' + s.name.replace(/^سُورَةُ\s*/, '') + ' — الآية ' + state.lastRead.a;
+    btn.textContent = tf('resume', { s: s.name.replace(/^سُورَةُ\s*/, ''), a: state.lastRead.a });
     btn.classList.remove('hidden');
   } else {
     btn.classList.add('hidden');
@@ -329,7 +442,8 @@ async function openSurah(n, startAyah) {
   state.ayah = startAyah || 1;
 
   $('readerNameAr').textContent = s.name;
-  $('readerSub').textContent = s.ayahs.length + ' آية · ' + (s.rev === 'Meccan' ? 'مكية' : 'مدنية');
+  $('readerSub').textContent = s.ayahs.length + ' ' + T('ayah') + ' · ' +
+    (s.rev === 'Meccan' ? T('meccan') : T('medinan'));
   const body = $('readerBody');
   body.innerHTML = '';
   s.ayahs.forEach((text, i) => {
@@ -353,7 +467,7 @@ async function openSurah(n, startAyah) {
   document.body.style.overflow = 'hidden';
 
   $('pReciter').textContent = reciterName();
-  $('pVerse').textContent = 'الآية ' + state.ayah + ' من ' + s.ayahs.length;
+  $('pVerse').textContent = tf('verseOf', { a: state.ayah, n: s.ayahs.length });
   renderReciterList();
   markDlBtn();
   highlight(state.ayah, false);
@@ -366,7 +480,7 @@ function renderReciterList() {
   ul.innerHTML = '';
   for (const r of RECITERS) {
     const li = document.createElement('li');
-    li.textContent = r.name;
+    li.textContent = reciterLabel(r);
     if (r.id === state.reciter) {
       li.classList.add('active');
       const tick = document.createElement('span');
@@ -383,20 +497,73 @@ function openReciterSheet() {
   renderReciterList();
   $('reciterSheet').classList.remove('hidden');
 }
-
-function closeReciterSheet() {
-  $('reciterSheet').classList.add('hidden');
-}
+function closeReciterSheet() { $('reciterSheet').classList.add('hidden'); }
 
 function chooseReciter(id) {
   state.reciter = id;
   store.set('reciter', state.reciter);
   $('pReciter').textContent = reciterName();
-  $('setReciter').value = id;
+  const sel = $('setReciter');
+  if (sel && sel.options.length) sel.value = id;
   renderReciterList();
   closeReciterSheet();
-  toast('القارئ: ' + reciterName());
+  toast(tf('reciterChanged', { name: reciterName() }));
   if (state.playing) playVerse();
+}
+
+function reciterName() {
+  const r = RECITERS.find(x => x.id === state.reciter);
+  return r ? reciterLabel(r) : state.reciter;
+}
+
+function highlight(ayah, scroll = true) {
+  const body = $('readerBody');
+  body.querySelectorAll('.ayah').forEach(el => {
+    el.classList.toggle('playing', +el.dataset.a === ayah);
+  });
+  if (scroll) scrollToAyah(ayah, true);
+}
+
+function scrollToAyah(ayah, smooth) {
+  const el = $('readerBody').querySelector('.ayah[data-a="' + ayah + '"]');
+  if (el) el.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+}
+
+function playVerse() {
+  if (!state.surah) return;
+  verseAudio.src = verseUrl(state.surah.n, state.ayah);
+  const p = verseAudio.play();
+  state.playing = true;
+  $('pPlay').textContent = '⏸';
+  highlight(state.ayah);
+  $('pVerse').textContent = tf('verseOf', { a: state.ayah, n: state.surah.ayahs.length });
+  store.set('lastRead', { s: state.surah.n, a: state.ayah });
+  if (p && p.catch) p.catch(() => { toast(T('audioError')); state.playing = false; $('pPlay').textContent = '▶'; });
+}
+
+function stopVerse() {
+  verseAudio.pause();
+  state.playing = false;
+  $('pPlay').textContent = '▶';
+}
+
+verseAudio.addEventListener('ended', () => {
+  if (!state.surah) return;
+  if (state.ayah < state.surah.ayahs.length) {
+    state.ayah += 1;
+    playVerse();
+  } else {
+    stopVerse();
+    toast(T('surahEnd'));
+  }
+});
+
+function closeReader() {
+  stopVerse();
+  $('reader').classList.add('hidden');
+  $('reader').setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  renderResume();
 }
 
 /* ------------------------------------------------------- تنزيل السورة */
@@ -420,7 +587,7 @@ async function downloadSurah() {
     for (let a = 1; a <= total; a++) { try { await cache.delete(verseUrl(n, a)); } catch (e) {} }
     const set = downloadedSet(); set.delete(dlKey(n)); store.set('downloaded', [...set]);
     btn.textContent = '⬇';
-    toast('تم حذف تنزيل السورة');
+    toast(T('dlRemoved'));
     renderSurahs($('surahSearch').value);
     return;
   }
@@ -450,70 +617,15 @@ async function downloadSurah() {
   if (failed === 0) {
     const set = downloadedSet(); set.add(dlKey(n)); store.set('downloaded', [...set]);
     btn.textContent = '✓';
-    toast('تم تنزيل السورة: تُقرأ الآن دون إنترنت');
+    toast(T('dlDone'));
   } else {
     btn.textContent = '⬇';
-    toast('تعذّر تنزيل ' + failed + ' آية، أعد المحاولة');
+    toast(tf('dlFailed', { n: failed }));
   }
   renderSurahs($('surahSearch').value);
 }
 
-function reciterName() {
-  const r = RECITERS.find(x => x.id === state.reciter);
-  return r ? r.name : state.reciter;
-}
-
-function highlight(ayah, scroll = true) {
-  const body = $('readerBody');
-  body.querySelectorAll('.ayah').forEach(el => {
-    el.classList.toggle('playing', +el.dataset.a === ayah);
-  });
-  if (scroll) scrollToAyah(ayah, true);
-}
-
-function scrollToAyah(ayah, smooth) {
-  const el = $('readerBody').querySelector('.ayah[data-a="' + ayah + '"]');
-  if (el) el.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
-}
-
-function playVerse() {
-  if (!state.surah) return;
-  verseAudio.src = verseUrl(state.surah.n, state.ayah);
-  const p = verseAudio.play();
-  state.playing = true;
-  $('pPlay').textContent = '⏸';
-  highlight(state.ayah);
-  $('pVerse').textContent = 'الآية ' + state.ayah + ' من ' + state.surah.ayahs.length;
-  store.set('lastRead', { s: state.surah.n, a: state.ayah });
-  if (p && p.catch) p.catch(() => { toast('التلاوة غير متاحة، تحقق من الاتصال'); state.playing = false; $('pPlay').textContent = '▶'; });
-}
-
-function stopVerse() {
-  verseAudio.pause();
-  state.playing = false;
-  $('pPlay').textContent = '▶';
-}
-
-verseAudio.addEventListener('ended', () => {
-  if (!state.surah) return;
-  if (state.ayah < state.surah.ayahs.length) {
-    state.ayah += 1;
-    playVerse();
-  } else {
-    stopVerse();
-    toast('انتهت السورة');
-  }
-});
-
-function closeReader() {
-  stopVerse();
-  $('reader').classList.add('hidden');
-  $('reader').setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
-  renderResume();
-}
-
-/* --------------------------------------------------------------------- الشاشات */
+/* --------------------------------------------------------------------- vues */
 function showView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
   $('view-' + name).classList.remove('hidden');
@@ -521,14 +633,28 @@ function showView(name) {
   if (name === 'coran') {
     if (!state.quran) {
       loadQuran().then(() => { renderSurahs($('surahSearch').value); renderResume(); })
-                  .catch(() => toast('القرآن غير متاح بدون اتصال'));
+                  .catch(() => toast(T('quranOffline')));
     }
   }
   if (name === 'reglages') syncSettings();
 }
 
 /* ------------------------------------------------------------------ الإعدادات */
+const LANGS = [['ar', 'العربية'], ['fr', 'Français'], ['en', 'English']];
+
 function syncSettings() {
+  const ls = $('setLang');
+  if (ls) {
+    ls.innerHTML = '';
+    for (const [code, label] of LANGS) {
+      const o = document.createElement('option');
+      o.value = code;
+      o.textContent = label;
+      ls.append(o);
+    }
+    ls.value = LANG;
+  }
+
   const sel = $('setCity');
   sel.innerHTML = '';
   for (const c of state.cities) {
@@ -544,7 +670,7 @@ function syncSettings() {
   for (const r of RECITERS) {
     const o = document.createElement('option');
     o.value = r.id;
-    o.textContent = r.name;
+    o.textContent = reciterLabel(r);
     rs.append(o);
   }
   rs.value = state.reciter;
@@ -552,6 +678,47 @@ function syncSettings() {
   $('setFont').value = state.fontSize;
   $('setAdhan').checked = !!state.adhan;
   document.documentElement.style.setProperty('--ar-size', state.fontSize + 'px');
+}
+
+/* --------------------------------------------------------------- application */
+function applyLang(code) {
+  LANG = STR[code] ? code : 'en';
+  store.set('lang', LANG);
+  const html = document.documentElement;
+  html.lang = LANG;
+  html.dir = STR[LANG].dir;
+  document.title = T('appTitle');
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (STR[LANG][k] !== undefined) el.textContent = STR[LANG][k];
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    el.placeholder = T(el.dataset.i18nPh);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', T(el.dataset.i18nAria));
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    el.title = T(el.dataset.i18nTitle);
+  });
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === LANG);
+  });
+
+  $('cityChipName').textContent = cityLabel(state.city.name);
+  if ($('setLang')) $('setLang').value = LANG;
+  renderHijri();
+  renderPrayers();
+  if (state.quran) { renderSurahs($('surahSearch').value); renderResume(); }
+  if (state.surah) {
+    $('pReciter').textContent = reciterName();
+    $('pVerse').textContent = tf('verseOf', { a: state.ayah, n: state.surah.ayahs.length });
+    $('readerSub').textContent = state.surah.ayahs.length + ' ' + T('ayah') + ' · ' +
+      (state.surah.rev === 'Meccan' ? T('meccan') : T('medinan'));
+    renderReciterList();
+  }
+  syncSettings();
 }
 
 /* ------------------------------------------------------------------ التثبيت */
@@ -564,8 +731,6 @@ window.addEventListener('beforeinstallprompt', e => {
 
 /* ------------------------------------------------------------------ التشغيل */
 async function init() {
-  renderHijri();
-
   try {
     const res = await fetch('data/cities.json');
     const d = await res.json();
@@ -574,19 +739,21 @@ async function init() {
     state.cities = [{ name: 'Casablanca', lat: 33.5883, lon: -7.6114 }];
   }
   if (!state.cities.some(c => c.name === state.city.name)) state.city = state.cities[0];
-  $('cityChipName').textContent = cityLabel(state.city.name);
 
-  document.documentElement.style.setProperty('--ar-size', state.fontSize + 'px');
+  applyLang(LANG);
 
-  renderPrayers();
   tickTimer = setInterval(() => { renderPrayers(); renderHijri(); }, 20000);
 
   document.querySelectorAll('.tab').forEach(t => {
     t.addEventListener('click', () => showView(t.dataset.view));
   });
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.addEventListener('click', () => applyLang(b.dataset.lang));
+  });
 
   $('cityChip').addEventListener('click', () => showView('reglages'));
 
+  $('setLang').addEventListener('change', e => applyLang(e.target.value));
   $('setCity').addEventListener('change', e => {
     const c = state.cities.find(x => x.name === e.target.value);
     if (!c) return;
@@ -595,11 +762,7 @@ async function init() {
     $('cityChipName').textContent = cityLabel(c.name);
     renderPrayers();
   });
-  $('setReciter').addEventListener('change', e => {
-    state.reciter = e.target.value;
-    store.set('reciter', state.reciter);
-    $('pReciter').textContent = reciterName();
-  });
+  $('setReciter').addEventListener('change', e => chooseReciter(e.target.value));
   $('setFont').addEventListener('input', e => {
     state.fontSize = +e.target.value;
     store.set('fontSize', state.fontSize);
@@ -608,7 +771,7 @@ async function init() {
   $('setAdhan').addEventListener('change', e => {
     state.adhan = e.target.checked;
     store.set('adhan', state.adhan);
-    if (state.adhan) toast('تم تشغيل الأذان: سيرنّ إذا كان التطبيق مفتوحا');
+    if (state.adhan) toast(T('adhanOn'));
   });
   $('testAdhan').addEventListener('click', () => playAdhan());
   $('installBtn').addEventListener('click', async () => {
@@ -622,15 +785,15 @@ async function init() {
   $('surahSearch').addEventListener('input', e => renderSurahs(e.target.value));
   $('resumeBtn').addEventListener('click', () => openSurah(state.lastRead.s, state.lastRead.a));
 
+  $('dlBtn').addEventListener('click', downloadSurah);
+  $('pReciter').addEventListener('click', openReciterSheet);
+  $('sheetBackdrop').addEventListener('click', closeReciterSheet);
   $('readerClose').addEventListener('click', closeReader);
   $('readerAa').addEventListener('click', () => {
     state.fontSize = state.fontSize >= 44 ? 24 : state.fontSize + 4;
     store.set('fontSize', state.fontSize);
     document.documentElement.style.setProperty('--ar-size', state.fontSize + 'px');
   });
-  $('dlBtn').addEventListener('click', downloadSurah);
-  $('pReciter').addEventListener('click', openReciterSheet);
-  $('sheetBackdrop').addEventListener('click', closeReciterSheet);
   $('pPlay').addEventListener('click', () => {
     if (state.playing) stopVerse(); else playVerse();
   });
