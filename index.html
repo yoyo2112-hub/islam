@@ -8,6 +8,26 @@
 <meta name="theme-color" content="#0B3D2E">
 <link rel="icon" href="app/icons/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png?v=2">
+<script>
+/* langue : choix memorise, sinon langue du telephone (ar / fr / en) */
+(function () {
+  var L = null;
+  try { L = JSON.parse(localStorage.getItem('islam-web-v1:lang')); } catch (e) {}
+  if (L !== 'ar' && L !== 'fr' && L !== 'en') {
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+    L = 'en';
+    for (var i = 0; i < list.length; i++) {
+      var c = String(list[i]).toLowerCase().split('-')[0];
+      if (c === 'ar') { L = 'ar'; break; }
+      if (c === 'fr') { L = 'fr'; break; }
+      if (c === 'en') { L = 'en'; break; }
+    }
+  }
+  window.__LANG = L;
+  document.documentElement.lang = L;
+  document.documentElement.dir = (L === 'ar') ? 'rtl' : 'ltr';
+})();
+</script>
 <style>
 :root{--green:#0B3D2E;--green-2:#0F4C39;--green-3:#12684E;--gold:#D4AF37;--gold-soft:#E8D48A;--cream:#F6F4EC;--ink:#14211C;--muted:#63746C;--line:rgba(11,61,46,.13)}
 *{box-sizing:border-box}
@@ -16,9 +36,12 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-s
 a{color:var(--green-3)}
 .wrap{max-width:940px;margin:0 auto;padding:0 20px}
 header.hero{background:linear-gradient(165deg,var(--green) 0%,var(--green-2) 60%,#0d5740 100%);color:#fff;padding:56px 0 64px;border-bottom-left-radius:32px;border-bottom-right-radius:32px}
-.brandline{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.brandline{display:flex;align-items:center;gap:12px;margin-bottom:28px;flex-wrap:wrap}
 .brandline img{width:46px;height:46px;border-radius:13px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .brandline .n{font-size:15px;letter-spacing:.4px;opacity:.9}
+.lang-row{margin-inline-start:auto;display:flex;gap:6px}
+.lang-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.26);color:#fff;font:inherit;font-size:12px;padding:6px 11px;border-radius:9px;cursor:pointer;line-height:1.2}
+.lang-btn.active{background:var(--gold);color:#2C2405;border-color:transparent;font-weight:700}
 h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0 0 14px;letter-spacing:-.5px}
 h1 .gold{color:var(--gold-soft)}
 .lede{font-size:clamp(15px,2.4vw,18px);opacity:.9;max-width:36em;margin:0 0 28px}
@@ -52,11 +75,12 @@ h2{font-size:clamp(21px,3vw,27px);margin:0 0 8px;letter-spacing:-.3px}
 .badge{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(18,104,78,.1);color:var(--green-3)}
 .badge.off{background:rgba(150,120,20,.12);color:#7a5f00}
 .steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:14px}
-.steps li{position:relative;padding-left:44px;font-size:14.5px;color:var(--muted)}
-.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--green-3);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.steps li{position:relative;padding-inline-start:44px;font-size:14.5px;color:var(--muted)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;inset-inline-start:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--green-3);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
 .steps strong{color:var(--ink)}
 footer{background:var(--green);color:rgba(255,255,255,.75);padding:34px 0;font-size:12.5px;border-top-left-radius:26px;border-top-right-radius:26px}
 footer a{color:var(--gold-soft)}
+html[lang="ar"] .steps li{padding-inline-start:44px}
 @media (max-width:640px){
   .shots{grid-template-columns:1fr;gap:14px;max-width:320px;margin:0 auto}
   header.hero{padding:40px 0 46px}
@@ -75,138 +99,244 @@ footer a{color:var(--gold-soft)}
         <div class="n">islam</div>
         <div class="n ar" style="font-size:15px;color:var(--gold-soft)">القرآن الكريم</div>
       </div>
+      <div class="lang-row" role="group" aria-label="Language">
+        <button class="lang-btn" type="button" data-lang="ar">العربية</button>
+        <button class="lang-btn" type="button" data-lang="fr">Français</button>
+        <button class="lang-btn" type="button" data-lang="en">English</button>
+      </div>
     </div>
-    <h1>Le Coran et les horaires de prière,<br><span class="gold">dans ta poche</span></h1>
-    <p class="lede">Lecture verset par verset avec 7 récitateurs, horaires de prière du Maroc selon la méthode Habous, adhan, et tout le texte coranique disponible hors connexion.</p>
+    <h1><span data-i18n="h1a"></span><br><span class="gold" data-i18n="h1b"></span></h1>
+    <p class="lede" data-i18n="lede"></p>
     <div class="cta">
-      <a class="btn btn-primary" href="app/">Ouvrir la version web</a>
-      <a class="btn btn-ghost" href="#telecharger">Télécharger l'application Android</a>
+      <a class="btn btn-primary" href="app/" data-i18n="ctaWeb"></a>
+      <a class="btn btn-ghost" href="#telecharger" data-i18n="ctaApk"></a>
     </div>
-    <p class="hint">La version web s'installe depuis le navigateur, sans APK. Les deux APK Android, téléphone et Android TV, sont plus bas.</p>
+    <p class="hint" data-i18n="hint"></p>
   </div>
 </header>
 
 <section class="wrap">
-  <h2>À quoi ça ressemble</h2>
-  <p class="sub">Captures de la version web, mêmes écrans que l'application Android.</p>
+  <h2 data-i18n="shotTitle"></h2>
+  <p class="sub" data-i18n="shotSub"></p>
   <div class="shots">
-    <div class="shot"><img src="shots/prieres.png" alt="Écran des horaires de prière" loading="lazy"><p>Horaires du jour et prochaine prière</p></div>
-    <div class="shot"><img src="shots/coran.png" alt="Liste des sourates" loading="lazy"><p>Les 114 sourates</p></div>
-    <div class="shot"><img src="shots/lecteur.png" alt="Lecture verset par verset" loading="lazy"><p>Lecture verset par verset</p></div>
+    <div class="shot"><img src="shots/prieres.png" alt="" loading="lazy"><p data-i18n="shot1cap"></p></div>
+    <div class="shot"><img src="shots/coran.png" alt="" loading="lazy"><p data-i18n="shot2cap"></p></div>
+    <div class="shot"><img src="shots/lecteur.png" alt="" loading="lazy"><p data-i18n="shot3cap"></p></div>
   </div>
 </section>
 
 <section class="wrap">
-  <h2>Ce que fait l'application</h2>
-  <p class="sub">Pensée pour un usage quotidien, sans compte et sans publicité.</p>
+  <h2 data-i18n="featTitle"></h2>
+  <p class="sub" data-i18n="featSub"></p>
   <div class="features">
     <div class="feature">
       <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-      <h3>Horaires de prière du Maroc</h3>
-      <p>40 villes, méthode Habous (Fajr 19°, Icha 17°), calcul fait sur l'appareil. Les horaires restent justes même sans réseau.</p>
+      <h3 data-i18n="f1t"></h3>
+      <p data-i18n="f1p"></p>
     </div>
     <div class="feature">
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg></div>
-      <h3>Adhan</h3>
-      <p>L'adhan sonne à l'heure de chaque prière quand l'application est ouverte, et peut être écouté à tout moment.</p>
+      <h3 data-i18n="f2t"></h3>
+      <p data-i18n="f2p"></p>
     </div>
     <div class="feature">
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 6.5C10.3 5.2 8 4.7 5 5v13c3-.3 5.3.2 7 1.5"/><path d="M12 6.5C13.7 5.2 16 4.7 19 5v13c-3-.3-5.3.2-7 1.5"/></svg></div>
-      <h3>Coran verset par verset</h3>
-      <p>Texte Uthmani complet, verset surligné pendant la récitation, avance automatique, reprise à la dernière position lue.</p>
+      <h3 data-i18n="f3t"></h3>
+      <p data-i18n="f3p"></p>
     </div>
     <div class="feature">
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M8 21V11l4-6 4 6v10"/><path d="M6 21h12"/></svg></div>
-      <h3>7 récitateurs</h3>
-      <p>Ghamdi, Alafasy, As-Sudais, Husary, Abdul Basit, Hudhaify, Minshawi. Un verset, une récitation.</p>
+      <h3 data-i18n="f4t"></h3>
+      <p data-i18n="f4p"></p>
     </div>
     <div class="feature">
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></div>
-      <h3>Hors connexion</h3>
-      <p>Le texte du Coran et les horaires sont gardés sur l'appareil. Seules les récitations demandent une connexion.</p>
+      <h3 data-i18n="f5t"></h3>
+      <p data-i18n="f5p"></p>
     </div>
     <div class="feature">
       <div class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
-      <h3>Téléphone et Android TV</h3>
-      <p>Deux versions de l'application Android, l'une pour le téléphone, l'autre pour la télévision avec la télécommande.</p>
+      <h3 data-i18n="f6t"></h3>
+      <p data-i18n="f6p"></p>
     </div>
   </div>
 </section>
 
 <section class="wrap" id="telecharger">
-  <h2>Télécharger l'application Android</h2>
-  <p class="sub">Deux versions différentes : prenez celle qui correspond à votre appareil.</p>
+  <h2 data-i18n="dlTitle"></h2>
+  <p class="sub" data-i18n="dlSub"></p>
 
   <div class="dl" style="margin-bottom:16px">
     <div class="txt">
-      <span class="badge" id="phoneBadge">Version téléphone</span>
-      <h3 style="margin-top:10px">Pour téléphone et tablette Android — version 1.33</h3>
-      <p id="phoneText">Application complète pour un téléphone Android. Android affichera un avertissement « source inconnue » : c'est normal pour une application distribuée hors du Play Store.</p>
+      <span class="badge" id="phoneBadge" data-i18n="phoneBadge"></span>
+      <h3 style="margin-top:10px" data-i18n="phoneH"></h3>
+      <p id="phoneText" data-i18n="phoneText"></p>
     </div>
     <div class="side">
-      <a class="btn btn-primary" id="phoneBtn" href="https://github.com/yoyo2112-hub/islam/releases/download/v1.33/1-islam-v1.33.apk" download>Télécharger la version téléphone</a>
-      <span id="phoneSize" style="font-size:12px;color:var(--muted)">4,3 Mo</span>
+      <a class="btn btn-primary" id="phoneBtn" href="https://github.com/yoyo2112-hub/islam/releases/download/v1.33/1-islam-v1.33.apk" download data-i18n="phoneBtn"></a>
+      <span id="phoneSize" style="font-size:12px;color:var(--muted)"></span>
     </div>
   </div>
 
   <div class="dl">
     <div class="txt">
-      <span class="badge" id="tvBadge">Version Android TV</span>
-      <h3 style="margin-top:10px">Pour téléviseur et boîtier Android TV — version 1.3</h3>
-      <p id="tvText">Version pour la télévision, pilotée à la télécommande, avec les adhans et les horaires en grand écran. Ce n'est pas la version téléphone.</p>
+      <span class="badge" id="tvBadge" data-i18n="tvBadge"></span>
+      <h3 style="margin-top:10px" data-i18n="tvH"></h3>
+      <p id="tvText" data-i18n="tvText"></p>
     </div>
     <div class="side">
-      <a class="btn btn-primary" id="tvBtn" href="https://github.com/yoyo2112-hub/islam/releases/download/v1.3-tv/1-islam-tv-v1.3-53981718.apk" download>Télécharger la version Android TV</a>
-      <span id="tvSize" style="font-size:12px;color:var(--muted)">8,7 Mo</span>
+      <a class="btn btn-primary" id="tvBtn" href="https://github.com/yoyo2112-hub/islam/releases/download/v1.3-tv/1-islam-tv-v1.3-53981718.apk" download data-i18n="tvBtn"></a>
+      <span id="tvSize" style="font-size:12px;color:var(--muted)"></span>
     </div>
   </div>
 </section>
 
 <section class="wrap">
-  <h2>Installer la version web</h2>
-  <p class="sub">Aucun APK, aucune mise à jour à faire : le navigateur garde l'application à jour.</p>
+  <h2 data-i18n="installTitle"></h2>
+  <p class="sub" data-i18n="installSub"></p>
   <ol class="steps">
-    <li><strong>Sur Android :</strong> ouvre la version web dans Chrome, puis menu ⋮ et « Installer l'application ».</li>
-    <li><strong>Sur iPhone :</strong> ouvre la page dans Safari, touche Partager, puis « Sur l'écran d'accueil ».</li>
-    <li><strong>Sur ordinateur :</strong> la même adresse fonctionne dans le navigateur, en plein écran.</li>
+    <li data-i18n="step1"></li>
+    <li data-i18n="step2"></li>
+    <li data-i18n="step3"></li>
   </ol>
 </section>
 
 <footer>
   <div class="wrap">
-    <p style="margin:0 0 8px">islam — application personnelle de lecture du Coran et des horaires de prière.</p>
-    <p style="margin:0">Texte coranique : édition Uthmani via api.alquran.cloud. Récitations : everyayah.com. Adhan : enregistrement sous licence CC0 (Wikimedia Commons). Horaires calculés localement selon la méthode Habous du Maroc.</p>
+    <p style="margin:0 0 8px" data-i18n="foot1"></p>
+    <p style="margin:0" data-i18n="foot2"></p>
   </div>
 </footer>
 
 <script>
-// GitHub ajoute un préfixe numérique aux fichiers envoyés par son interface web.
-// On essaie donc les noms possibles, et un bouton ne s'affiche que si l'adresse
-// retenue sert exactement la taille attendue du fichier.
 (function () {
-  function probe(paths, expected, btn, sizeEl, badge) {
-    var i = 0;
-    function next() {
-      if (i >= paths.length) {
-        if (badge) { badge.textContent = 'Bientôt disponible'; badge.className = 'badge off'; }
-        return;
-      }
-      var url = paths[i++];
-      fetch(url, { method: 'HEAD' }).then(function (r) {
-        var len = parseInt(r.headers.get('content-length') || '0', 10);
-        if (r.ok && (len === expected || len === 0)) {
-          btn.href = url;
-          btn.hidden = false;
-          if (sizeEl && len) sizeEl.textContent = (len / 1e6).toFixed(1).replace('.', ',') + ' Mo';
-        } else {
-          next();
-        }
-      }).catch(next);
+  var STR = {
+    fr: {
+      title: 'islam — application Coran et horaires de prière',
+      h1a: 'Le Coran et les horaires de prière,', h1b: 'dans ta poche',
+      lede: "Lecture verset par verset avec 7 récitateurs, horaires de prière du Maroc selon la méthode Habous, adhan, et tout le texte coranique disponible hors connexion.",
+      ctaWeb: 'Ouvrir la version web', ctaApk: "Télécharger l'application Android",
+      hint: "La version web s'installe depuis le navigateur, sans APK. Les deux APK Android, téléphone et Android TV, sont plus bas.",
+      shotTitle: 'À quoi ça ressemble', shotSub: "Captures de la version web, mêmes écrans que l'application Android.",
+      shot1cap: 'Horaires du jour et prochaine prière', shot2cap: 'Les 114 sourates', shot3cap: 'Lecture verset par verset',
+      featTitle: "Ce que fait l'application", featSub: 'Pensée pour un usage quotidien, sans compte et sans publicité.',
+      f1t: 'Horaires de prière du Maroc', f1p: "40 villes, méthode Habous (Fajr 19°, Icha 17°), calcul fait sur l'appareil. Les horaires restent justes même sans réseau.",
+      f2t: 'Adhan', f2p: "L'adhan sonne à l'heure de chaque prière quand l'application est ouverte, et peut être écouté à tout moment.",
+      f3t: 'Coran verset par verset', f3p: 'Texte Uthmani complet, verset surligné pendant la récitation, avance automatique, reprise à la dernière position lue.',
+      f4t: '7 récitateurs', f4p: 'Ghamdi, Alafasy, As-Sudais, Husary, Abdul Basit, Hudhaify, Minshawi. Un verset, une récitation.',
+      f5t: 'Hors connexion', f5p: "Le texte du Coran et les horaires sont gardés sur l'appareil. Seules les récitations demandent une connexion.",
+      f6t: 'Téléphone et Android TV', f6p: "Deux versions de l'application Android, l'une pour le téléphone, l'autre pour la télévision avec la télécommande.",
+      dlTitle: "Télécharger l'application Android", dlSub: 'Deux versions différentes : prenez celle qui correspond à votre appareil.',
+      phoneBadge: 'Version téléphone', phoneH: 'Pour téléphone et tablette Android — version 1.33',
+      phoneText: "Application complète pour un téléphone Android. Android affichera un avertissement « source inconnue » : c'est normal pour une application distribuée hors du Play Store.",
+      phoneBtn: 'Télécharger la version téléphone',
+      tvBadge: 'Version Android TV', tvH: 'Pour téléviseur et boîtier Android TV — version 1.3',
+      tvText: "Version pour la télévision, pilotée à la télécommande, avec les adhans et les horaires en grand écran. Ce n'est pas la version téléphone.",
+      tvBtn: 'Télécharger la version Android TV',
+      installTitle: 'Installer la version web', installSub: 'Aucun APK, aucune mise à jour à faire : le navigateur garde l\'application à jour.',
+      step1: '<strong>Sur Android :</strong> ouvre la version web dans Chrome, puis menu ⋮ et « Installer l\'application ».',
+      step2: '<strong>Sur iPhone :</strong> ouvre la page dans Safari, touche Partager, puis « Sur l\'écran d\'accueil ».',
+      step3: '<strong>Sur ordinateur :</strong> la même adresse fonctionne dans le navigateur, en plein écran.',
+      foot1: 'islam — application personnelle de lecture du Coran et des horaires de prière.',
+      foot2: 'Texte coranique : édition Uthmani via api.alquran.cloud. Récitations : everyayah.com. Adhan : enregistrement sous licence CC0 (Wikimedia Commons). Horaires calculés localement selon la méthode Habous du Maroc.',
+      size: function (mb) { return String(mb).replace('.', ',') + ' Mo'; }
+    },
+    en: {
+      title: 'islam — Quran and prayer times app',
+      h1a: 'The Quran and prayer times,', h1b: 'in your pocket',
+      lede: 'Verse-by-verse reading with 7 reciters, Moroccan prayer times by the Habous method, adhan, and the full Quran text available offline.',
+      ctaWeb: 'Open the web version', ctaApk: 'Download the Android app',
+      hint: 'The web version installs from the browser, no APK. Both Android APKs, phone and Android TV, are further down.',
+      shotTitle: 'What it looks like', shotSub: 'Screenshots of the web version, the same screens as the Android app.',
+      shot1cap: "Today's times and the next prayer", shot2cap: 'The 114 surahs', shot3cap: 'Verse-by-verse reading',
+      featTitle: 'What the app does', featSub: 'Built for daily use, with no account and no ads.',
+      f1t: 'Moroccan prayer times', f1p: '40 cities, Habous method (Fajr 19°, Isha 17°), calculated on the device. Times stay correct with no network.',
+      f2t: 'Adhan', f2p: 'The adhan plays at each prayer time while the app is open, and can be played at any moment.',
+      f3t: 'Quran verse by verse', f3p: 'Full Uthmani text, the verse highlighted during recitation, automatic advance, resume from the last position you read.',
+      f4t: '7 reciters', f4p: 'Ghamdi, Alafasy, As-Sudais, Husary, Abdul Basit, Hudhaify, Minshawi. One verse, one recitation.',
+      f5t: 'Offline', f5p: 'The Quran text and the prayer times are kept on the device. Only recitations need a connection.',
+      f6t: 'Phone and Android TV', f6p: 'Two Android builds, one for the phone and one for the TV with the remote.',
+      dlTitle: 'Download the Android app', dlSub: 'Two different builds: pick the one that matches your device.',
+      phoneBadge: 'Phone version', phoneH: 'For Android phone and tablet — version 1.33',
+      phoneText: 'The full app for an Android phone. Android will show an "unknown source" warning: that is normal for an app distributed outside the Play Store.',
+      phoneBtn: 'Download the phone version',
+      tvBadge: 'Android TV version', tvH: 'For TV and Android TV box — version 1.3',
+      tvText: 'The TV build, driven by the remote, with the adhans and prayer times on the big screen. This is not the phone version.',
+      tvBtn: 'Download the Android TV version',
+      installTitle: 'Install the web version', installSub: 'No APK, no manual updates: the browser keeps the app up to date.',
+      step1: '<strong>On Android:</strong> open the web version in Chrome, then the ⋮ menu and "Install app".',
+      step2: '<strong>On iPhone:</strong> open the page in Safari, tap Share, then "Add to Home Screen".',
+      step3: '<strong>On a computer:</strong> the same address works in the browser, full screen.',
+      foot1: 'islam — a personal app for Quran reading and prayer times.',
+      foot2: 'Quran text: Uthmani edition via api.alquran.cloud. Recitations: everyayah.com. Adhan: recording under CC0 licence (Wikimedia Commons). Prayer times calculated locally with the Moroccan Habous method.',
+      size: function (mb) { return mb + ' MB'; }
+    },
+    ar: {
+      title: 'islam — تطبيق القرآن ومواقيت الصلاة',
+      h1a: 'القرآن الكريم ومواقيت الصلاة،', h1b: 'في جيبك',
+      lede: 'قراءة آية بآية مع 7 قرّاء، ومواقيت الصلاة في المغرب حسب طريقة الحبوس، والأذان، ونص القرآن كامل متاح دون اتصال.',
+      ctaWeb: 'افتح النسخة الإلكترونية', ctaApk: 'تحميل تطبيق أندرويد',
+      hint: 'النسخة الإلكترونية تُثبَّت من المتصفح دون APK. أما ملفّا أندرويد، للهاتف والتلفاز، فهما في الأسفل.',
+      shotTitle: 'كيف يبدو التطبيق', shotSub: 'صور من النسخة الإلكترونية، وهي نفس شاشات تطبيق أندرويد.',
+      shot1cap: 'مواقيت اليوم والصلاة القادمة', shot2cap: 'السور 114', shot3cap: 'القراءة آية بآية',
+      featTitle: 'ما يقدّمه التطبيق', featSub: 'مصمَّم للاستعمال اليومي، بلا حساب وبلا إعلانات.',
+      f1t: 'مواقيت الصلاة في المغرب', f1p: '40 مدينة، طريقة الحبوس (الفجر 19°، العشاء 17°)، والحساب يجري على الجهاز. تبقى المواقيت صحيحة حتى بلا شبكة.',
+      f2t: 'الأذان', f2p: 'يرنّ الأذان في وقت كل صلاة عندما يكون التطبيق مفتوحا، ويمكن سماعه في أي وقت.',
+      f3t: 'القرآن آية بآية', f3p: 'نص عثماني كامل، الآية تُظلَّل أثناء التلاوة، انتقال تلقائي، واستئناف من آخر موضع قرأته.',
+      f4t: '7 قرّاء', f4p: 'الغامدي، العفاسي، السديس، الحصري، عبد الباسط، الحذيفي، المنشاوي. آية واحدة، تلاوة واحدة.',
+      f5t: 'دون اتصال', f5p: 'نص القرآن والمواقيت محفوظة على الجهاز. التلاوات وحدها تحتاج إلى اتصال.',
+      f6t: 'الهاتف وأندرويد تي في', f6p: 'نسختان من تطبيق أندرويد، واحدة للهاتف وأخرى للتلفاز بجهاز التحكم.',
+      dlTitle: 'تحميل تطبيق أندرويد', dlSub: 'نسختان مختلفتان: اختر ما يناسب جهازك.',
+      phoneBadge: 'نسخة الهاتف', phoneH: 'للهاتف واللوحي أندرويد — الإصدار 1.33',
+      phoneText: 'تطبيق كامل لهاتف أندرويد. سيعرض أندرويد تحذيرا بمصدر غير معروف: هذا طبيعي لتطبيق موزَّع خارج متجر Play.',
+      phoneBtn: 'تحميل نسخة الهاتف',
+      tvBadge: 'نسخة أندرويد تي في', tvH: 'للتلفاز وصندوق أندرويد تي في — الإصدار 1.3',
+      tvText: 'نسخة للتلفاز تُدار بجهاز التحكم، مع الأذان والمواقيت على الشاشة الكبيرة. هذه ليست نسخة الهاتف.',
+      tvBtn: 'تحميل نسخة أندرويد تي في',
+      installTitle: 'تثبيت النسخة الإلكترونية', installSub: 'بلا APK وبلا تحديثات يدوية: المتصفح يحفظ التطبيق محدَّثا.',
+      step1: '<strong>على أندرويد:</strong> افتح النسخة الإلكترونية في كروم، ثم القائمة ⋮ و«تثبيت التطبيق».',
+      step2: '<strong>على آيفون:</strong> افتح الصفحة في سفاري، اضغط مشاركة، ثم «على الشاشة الرئيسية».',
+      step3: '<strong>على الحاسوب:</strong> العنوان نفسه يعمل في المتصفح بملء الشاشة.',
+      foot1: 'islam — تطبيق شخصي لقراءة القرآن ومواقيت الصلاة.',
+      foot2: 'نص القرآن: نسخة عثمانية عبر api.alquran.cloud. التلاوات: everyayah.com. الأذان: تسجيل برخصة CC0 (ويكيميديا كومنز). المواقيت محسوبة محليا حسب طريقة الحبوس بالمغرب.',
+      size: function (mb) { return String(mb).replace('.', ',') + ' م.ب'; }
     }
-    next();
+  };
+
+  var PHONE_BYTES = 4327574, TV_BYTES = 8738600;
+
+  function mb(bytes) { return (bytes / 1e6).toFixed(1); }
+
+  function apply(l) {
+    var t = STR[l] || STR.en;
+    document.documentElement.lang = l;
+    document.documentElement.dir = (l === 'ar') ? 'rtl' : 'ltr';
+    document.title = t.title;
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-i18n');
+      if (t[k] !== undefined) nodes[i].innerHTML = t[k];
+    }
+    var ps = document.getElementById('phoneSize'), ts = document.getElementById('tvSize');
+    if (ps) ps.textContent = t.size(mb(PHONE_BYTES));
+    if (ts) ts.textContent = t.size(mb(TV_BYTES));
+    var btns = document.querySelectorAll('.lang-btn');
+    for (var j = 0; j < btns.length; j++) {
+      var on = btns[j].getAttribute('data-lang') === l;
+      btns[j].classList.toggle('active', on);
+      btns[j].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    try { localStorage.setItem('islam-web-v1:lang', JSON.stringify(l)); } catch (e) {}
   }
-  // version telephone : fichier joint a la release v1.33, adresse verifiee (200, 4 327 574 octets)
-  // version Android TV : fichier joint a la release v1.3-tv, adresse verifiee (200, 8 738 600 octets)
+
+  var row = document.querySelector('.lang-row');
+  if (row) row.addEventListener('click', function (e) {
+    var b = e.target.closest('.lang-btn');
+    if (!b) return;
+    apply(b.getAttribute('data-lang'));
+  });
+
+  apply(window.__LANG || 'en');
 })();
 </script>
 </body>
