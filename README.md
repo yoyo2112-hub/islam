@@ -24,6 +24,10 @@ Les contenus tiers (texte coranique, récitations, adhan, police) gardent leurs 
 
 ```
 LICENSE                  texte complet de la licence AGPL-3.0
+android-src/             sources Android (manifestes, scripts de build, code Java,
+                         ressources et donnees embarquees) — voir android-src/README.md
+android-src/             sources Android (manifestes, scripts de build, code Java,
+                         ressources et donnees embarquees) — voir android-src/README.md
 index.html               page de présentation / téléchargement
 shots/                   captures d'écran
 app/index.html           application web (PWA)
@@ -53,6 +57,10 @@ Le code de ce dépôt — page de présentation, application web, service worker
     but WITHOUT ANY WARRANTY; without even the implied warranty of
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
     GNU Affero General Public License for more details.
+
+Les sources de l'application Android distribuee en APK sont dans [android-src/](android-src/), avec un README qui explique comment compiler.
+
+Les sources de l'application Android distribuee en APK (telephone, variante ISLAM et Android TV) sont dans [android-src/](android-src/), avec un README qui explique comment compiler.
 
 L'AGPL-3.0 est une licence copyleft : toute version modifiée mise à disposition, y compris utilisée comme service accessible par réseau, doit être accompagnée de son code source complet sous la même licence.
 
