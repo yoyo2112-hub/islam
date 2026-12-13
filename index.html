@@ -196,7 +196,7 @@ footer a{color:var(--gold-soft)}
         if (r.ok && (len === expected || len === 0)) {
           btn.href = url;
           btn.hidden = false;
-          if (sizeEl && len) sizeEl.textContent = (len / 1048576).toFixed(1).replace('.', ',') + ' Mo';
+          if (sizeEl && len) sizeEl.textContent = (len / 1e6).toFixed(1).replace('.', ',') + ' Mo';
         } else {
           next();
         }
