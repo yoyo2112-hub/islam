@@ -288,7 +288,7 @@ function renderSurahs(filter = '') {
     ar.textContent = s.name.replace(/^سُورَةُ\s*/, '');
     const meta = document.createElement('div');
     meta.className = 's-meta';
-    meta.textContent = s.ayahs.length + ' آية · ' + (s.rev === 'Meccan' ? 'مكية' : 'مدنية');
+    meta.textContent = s.ayahs.length + ' آية · ' + (s.rev === 'Meccan' ? 'مكية' : 'مدنية') + (isDownloaded(s.n) ? ' · ⬇' : '');
     mid.append(ar, meta);
     li.append(num, mid);
     li.addEventListener('click', () => openSurah(s.n));
@@ -355,6 +355,7 @@ async function openSurah(n, startAyah) {
   $('pReciter').textContent = reciterName();
   $('pVerse').textContent = 'الآية ' + state.ayah + ' من ' + s.ayahs.length;
   renderReciterList();
+  markDlBtn();
   highlight(state.ayah, false);
   scrollToAyah(state.ayah, false);
 }
@@ -396,6 +397,65 @@ function chooseReciter(id) {
   closeReciterSheet();
   toast('القارئ: ' + reciterName());
   if (state.playing) playVerse();
+}
+
+/* ------------------------------------------------------- تنزيل السورة */
+const AUDIO_CACHE = 'islam-audio';
+const dlKey = n => state.reciter + ':' + n;
+function downloadedSet() { return new Set(store.get('downloaded', [])); }
+function isDownloaded(n) { return downloadedSet().has(dlKey(n)); }
+
+function markDlBtn() {
+  const b = $('dlBtn');
+  if (!b || !state.surah) return;
+  b.textContent = isDownloaded(state.surah.n) ? '✓' : '⬇';
+}
+
+async function downloadSurah() {
+  if (!state.surah) return;
+  const n = state.surah.n, total = state.surah.ayahs.length;
+  const btn = $('dlBtn');
+  if (isDownloaded(n)) {
+    const cache = await caches.open(AUDIO_CACHE);
+    for (let a = 1; a <= total; a++) { try { await cache.delete(verseUrl(n, a)); } catch (e) {} }
+    const set = downloadedSet(); set.delete(dlKey(n)); store.set('downloaded', [...set]);
+    btn.textContent = '⬇';
+    toast('تم حذف تنزيل السورة');
+    renderSurahs($('surahSearch').value);
+    return;
+  }
+  btn.disabled = true;
+  const cache = await caches.open(AUDIO_CACHE);
+  let done = 0, failed = 0;
+  const queue = [];
+  for (let a = 1; a <= total; a++) queue.push(a);
+  async function worker() {
+    while (queue.length) {
+      const a = queue.shift();
+      const url = verseUrl(n, a);
+      try {
+        const hit = await cache.match(url);
+        if (!hit) {
+          const res = await fetch(url);
+          if (res && res.ok) await cache.put(url, res.clone());
+          else failed++;
+        }
+      } catch (e) { failed++; }
+      done++;
+      btn.textContent = done + '/' + total;
+    }
+  }
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  btn.disabled = false;
+  if (failed === 0) {
+    const set = downloadedSet(); set.add(dlKey(n)); store.set('downloaded', [...set]);
+    btn.textContent = '✓';
+    toast('تم تنزيل السورة: تُقرأ الآن دون إنترنت');
+  } else {
+    btn.textContent = '⬇';
+    toast('تعذّر تنزيل ' + failed + ' آية، أعد المحاولة');
+  }
+  renderSurahs($('surahSearch').value);
 }
 
 function reciterName() {
@@ -568,6 +628,7 @@ async function init() {
     store.set('fontSize', state.fontSize);
     document.documentElement.style.setProperty('--ar-size', state.fontSize + 'px');
   });
+  $('dlBtn').addEventListener('click', downloadSurah);
   $('pReciter').addEventListener('click', openReciterSheet);
   $('sheetBackdrop').addEventListener('click', closeReciterSheet);
   $('pPlay').addEventListener('click', () => {
