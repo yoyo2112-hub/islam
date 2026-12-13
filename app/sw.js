@@ -1,5 +1,6 @@
 /* Service worker : garde l'application et le texte coranique hors ligne. */
-const CACHE = 'islam-web-v2';
+const CACHE = 'islam-web-v3';
+const AUDIO = 'islam-audio';
 const SHELL = [
   './',
   'index.html',
@@ -36,7 +37,13 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // les récitations viennent d'un autre site : réseau direct, pas de cache
+  // التلاوات: من الذاكرة إن نُزّلت، وإلا من الشبكة
+  if (url.hostname === 'everyayah.com') {
+    e.respondWith(
+      caches.open(AUDIO).then(c => c.match(req).then(hit => hit || fetch(req)))
+    );
+    return;
+  }
   if (url.origin !== location.origin) return;
 
   e.respondWith(
