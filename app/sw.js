@@ -1,5 +1,5 @@
 /* Service worker : garde l'application et le texte coranique hors ligne. */
-const CACHE = 'islam-web-v5';
+const CACHE = 'islam-web-v6';
 const AUDIO = 'islam-audio';
 const SHELL = [
   './',
