@@ -354,8 +354,48 @@ async function openSurah(n, startAyah) {
 
   $('pReciter').textContent = reciterName();
   $('pVerse').textContent = 'الآية ' + state.ayah + ' من ' + s.ayahs.length;
+  renderReciterList();
   highlight(state.ayah, false);
   scrollToAyah(state.ayah, false);
+}
+
+function renderReciterList() {
+  const ul = $('reciterList');
+  if (!ul) return;
+  ul.innerHTML = '';
+  for (const r of RECITERS) {
+    const li = document.createElement('li');
+    li.textContent = r.name;
+    if (r.id === state.reciter) {
+      li.classList.add('active');
+      const tick = document.createElement('span');
+      tick.className = 'tick';
+      tick.textContent = '✓';
+      li.append(tick);
+    }
+    li.addEventListener('click', () => chooseReciter(r.id));
+    ul.append(li);
+  }
+}
+
+function openReciterSheet() {
+  renderReciterList();
+  $('reciterSheet').classList.remove('hidden');
+}
+
+function closeReciterSheet() {
+  $('reciterSheet').classList.add('hidden');
+}
+
+function chooseReciter(id) {
+  state.reciter = id;
+  store.set('reciter', state.reciter);
+  $('pReciter').textContent = reciterName();
+  $('setReciter').value = id;
+  renderReciterList();
+  closeReciterSheet();
+  toast('القارئ: ' + reciterName());
+  if (state.playing) playVerse();
 }
 
 function reciterName() {
@@ -528,6 +568,8 @@ async function init() {
     store.set('fontSize', state.fontSize);
     document.documentElement.style.setProperty('--ar-size', state.fontSize + 'px');
   });
+  $('pReciter').addEventListener('click', openReciterSheet);
+  $('sheetBackdrop').addEventListener('click', closeReciterSheet);
   $('pPlay').addEventListener('click', () => {
     if (state.playing) stopVerse(); else playVerse();
   });
