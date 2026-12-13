@@ -108,9 +108,17 @@
     <button class="p-btn play" id="pPlay" aria-label="تشغيل">▶</button>
     <button class="p-btn" id="pNext" aria-label="الآية التالية">⏭</button>
     <div class="player-meta">
-      <span id="pReciter">—</span>
+      <button id="pReciter" class="reciter-btn" type="button" aria-label="تغيير القارئ">—</button>
       <span id="pVerse"></span>
     </div>
+  </div>
+</div>
+
+<div class="sheet hidden" id="reciterSheet" role="dialog" aria-label="اختيار القارئ">
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet-body">
+    <div class="sheet-title">القارئ</div>
+    <ul class="sheet-list" id="reciterList"></ul>
   </div>
 </div>
 
