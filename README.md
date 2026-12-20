@@ -16,7 +16,7 @@ Les contenus tiers (texte coranique, récitations, adhan, police) gardent leurs 
 
 - Horaires de prière pour 40 villes du Maroc, méthode Habous (Fajr 19°, Icha 17°, Dohr et Maghrib +5 min), calculés sur l'appareil.
 - Adhan à l'heure de la prière.
-- Coran complet en texte Uthmani, lecture verset par verset avec 7 récitateurs, surlignage du verset en cours, reprise de la dernière position.
+- Coran complet en texte Uthmani, lecture verset par verset avec 18 récitateurs, surlignage du verset en cours, reprise de la dernière position.
 - Fonctionne hors connexion pour le texte et les horaires.
 - Interface en arabe, français ou anglais, avec détection de la langue de l'appareil et sélecteur manuel.
 
